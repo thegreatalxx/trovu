@@ -18,6 +18,13 @@ import countriesList from "countries-list";
 export default class Home {
   [key: string]: any;
 
+  isStandalonePWA() {
+    return (
+      window.matchMedia("(display-mode: standalone)").matches ||
+      window.navigator.standalone === true
+    );
+  }
+
   constructor() {}
 
   async initialize() {
@@ -244,7 +251,11 @@ export default class Home {
       const processUrl = this.env.buildProcessUrl({
         query: this.queryInput.value,
       });
-      window.location.href = processUrl;
+      if (this.isStandalonePWA()) {
+        window.open(processUrl, "_blank", "noopener,noreferrer");
+      } else {
+        window.location.href = processUrl;
+      }
       return;
     }
 
@@ -254,7 +265,12 @@ export default class Home {
     } else {
       redirectUrl = CallHandler.getRedirectUrlToHome(envQuery, response);
     }
-    window.location.href = redirectUrl;
+
+    if (this.isStandalonePWA()) {
+      window.open(redirectUrl, "_blank", "noopener,noreferrer");
+    } else {
+      window.location.href = redirectUrl;
+    }
   };
 
   /**
